@@ -1,0 +1,37 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: readintracker-sqldb
+    user: "0:0"
+    command: /bin/bash -c "mkdir -p /var/opt/mssql/data && chown -R 10001:0 /var/opt/mssql && chmod -R g=u /var/opt/mssql && /opt/mssql/bin/sqlservr"
+    ports:
+      - "1433:1433"
+    environment:
+      SA_PASSWORD: "Dagger26@"
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+    volumes:
+      - sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P 'Dagger26@' -Q 'SELECT 1' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 30
+      start_period: 40s
+
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite
+    container_name: readintracker-azurite
+    command: azurite --loose --blobHost 0.0.0.0 --queueHost 0.0.0.0 --tableHost 0.0.0.0
+    ports:
+      - "10000:10000"
+      - "10001:10001"
+      - "10002:10002"
+    environment:
+      AZURITE_ACCOUNTS: "devstoreaccount1:Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw=="
+    volumes:
+      - ./azurite-data:/data
+
+volumes:
+  sqldata:
+    driver: local
