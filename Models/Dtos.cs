@@ -1,6 +1,6 @@
 namespace ReadInTracker.API.Models;
 
-public record PersonnelDto(string Name, string? Rank, string ClearanceLevel, string Organization, string? EmailAddress, string? Phone, string? CountryCode);
+public record PersonnelDto(string Name, string? Rank, string ClearanceLevel, string Organization, string? EmailAddress, string? Phone, string? CountryCode, string? user_id = null);
 public record ProjectDto(string Name, string CodeWord, string ClassificationLevel, string Description);
 public record ReadInDto(int PersonnelId, int ProjectId, string AuthorizedBy, string Notes);
 public record ReadOutDto(string AuthorizedBy, string Notes);

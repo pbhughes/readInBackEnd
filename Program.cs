@@ -1,11 +1,13 @@
 using Azure.Storage.Blobs;
 using System.Security.Claims;
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using ReadInTracker.API.Auth;
 using ReadInTracker.API.Data;
 using ReadInTracker.API.Services;
 
@@ -34,11 +36,11 @@ if (!allowAnonymous)
         .AddJwtBearer(opts =>
         {
             opts.Authority = $"https://{auth0Domain}/";
-            opts.Audience  = auth0Audience;
+            opts.Audience = auth0Audience;
             opts.TokenValidationParameters = new TokenValidationParameters
             {
-                NameClaimType  = ClaimTypes.NameIdentifier,
-                RoleClaimType  = "https://readintracker/roles",
+                NameClaimType = ClaimTypes.NameIdentifier,
+                RoleClaimType = "https://readintracker/roles",
                 ValidateIssuer = true
             };
             opts.Events = new JwtBearerEvents
@@ -46,13 +48,13 @@ if (!allowAnonymous)
                 OnChallenge = ctx =>
                 {
                     ctx.HandleResponse();
-                    ctx.Response.StatusCode  = 401;
+                    ctx.Response.StatusCode = 401;
                     ctx.Response.ContentType = "application/json";
                     return ctx.Response.WriteAsync("{\"error\":\"Unauthorized\"}");
                 },
                 OnForbidden = ctx =>
                 {
-                    ctx.Response.StatusCode  = 403;
+                    ctx.Response.StatusCode = 403;
                     ctx.Response.ContentType = "application/json";
                     return ctx.Response.WriteAsync("{\"error\":\"Insufficient permissions\"}");
                 }
@@ -61,11 +63,18 @@ if (!allowAnonymous)
 }
 else
 {
-    builder.Services.AddAuthentication();
+    builder.Services.AddAuthentication("NoOp")
+        .AddScheme<AuthenticationSchemeOptions, NoOpAuthenticationHandler>("NoOp", opts => { });
 }
+
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton<IAuthorizationHandler, ApiKeyAuthorizationHandler>();
 
 builder.Services.AddAuthorization(opts =>
 {
+    opts.AddPolicy("ApiKey", policy =>
+        policy.AddRequirements(new ApiKeyRequirement()));
+
     if (allowAnonymous)
     {
         opts.DefaultPolicy = new AuthorizationPolicyBuilder()
@@ -142,11 +151,11 @@ builder.Services.AddSingleton(
     new BlobServiceClient(builder.Configuration.GetConnectionString("AzureStorage")));
 
 builder.Services.AddScoped<IFileStorageService, FileStorageService>();
-builder.Services.AddScoped<IChatService,        ChatService>();
+builder.Services.AddScoped<IChatService, ChatService>();
 builder.Services.AddScoped<IPersonnelService, PersonnelService>();
-builder.Services.AddScoped<IProjectService,   ProjectService>();
-builder.Services.AddScoped<IReadInService,    ReadInService>();
-builder.Services.AddScoped<IAuditService,     AuditService>();
+builder.Services.AddScoped<IProjectService, ProjectService>();
+builder.Services.AddScoped<IReadInService, ReadInService>();
+builder.Services.AddScoped<IAuditService, AuditService>();
 
 builder.Services.AddCors(opt =>
     opt.AddPolicy("FrontendPolicy", policy =>
@@ -177,6 +186,11 @@ using (var scope = app.Services.CreateScope())
                     FOREIGN KEY (PersonnelId) REFERENCES Personnel(Id)
             );
             CREATE INDEX IX_ChatMessages_ProjectId ON ChatMessages (ProjectId);
+        END;
+        
+        IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'Personnel' AND COLUMN_NAME = 'user_id')
+        BEGIN
+            ALTER TABLE Personnel ADD user_id NVARCHAR(MAX);
         END
     ");
 }

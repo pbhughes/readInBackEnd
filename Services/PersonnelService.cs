@@ -8,9 +8,9 @@ public interface IPersonnelService
 {
     Task<IEnumerable<Personnel>> GetAllAsync();
     Task<Personnel?> GetByIdAsync(int id);
-    Task<Personnel>  CreateAsync(PersonnelDto dto);
+    Task<Personnel> CreateAsync(PersonnelDto dto);
     Task<Personnel?> UpdateAsync(int id, PersonnelDto dto);
-    Task<bool>       DeactivateAsync(int id);
+    Task<bool> DeactivateAsync(int id);
 }
 
 public class PersonnelService(AppDbContext db, IAuditService audit) : IPersonnelService
@@ -26,7 +26,8 @@ public class PersonnelService(AppDbContext db, IAuditService audit) : IPersonnel
 
     public async Task<Personnel> CreateAsync(PersonnelDto dto)
     {
-        var p = new Personnel { Name = dto.Name, Rank = dto.Rank, ClearanceLevel = dto.ClearanceLevel, Organization = dto.Organization, EmailAddress = dto.EmailAddress, Phone = dto.Phone, CountryCode = dto.CountryCode };
+        var userId = dto.user_id?.StartsWith("auth0|") == true ? dto.user_id.Substring(6) : dto.user_id;
+        var p = new Personnel { user_id = userId, Name = dto.Name, Rank = dto.Rank, ClearanceLevel = dto.ClearanceLevel, Organization = dto.Organization, EmailAddress = dto.EmailAddress, Phone = dto.Phone, CountryCode = dto.CountryCode };
         db.Personnel.Add(p);
         await db.SaveChangesAsync();
         await audit.LogAsync("CREATE", "Personnel", p.Id, "system", $"Created {p.Name}");
@@ -37,7 +38,8 @@ public class PersonnelService(AppDbContext db, IAuditService audit) : IPersonnel
     {
         var p = await db.Personnel.FindAsync(id);
         if (p is null) return null;
-        p.Name = dto.Name; p.Rank = dto.Rank; p.ClearanceLevel = dto.ClearanceLevel; p.Organization = dto.Organization; p.EmailAddress = dto.EmailAddress; p.Phone = dto.Phone; p.CountryCode = dto.CountryCode;
+        var userId = dto.user_id?.StartsWith("auth0|") == true ? dto.user_id.Substring(6) : dto.user_id;
+        p.user_id = userId; p.Name = dto.Name; p.Rank = dto.Rank; p.ClearanceLevel = dto.ClearanceLevel; p.Organization = dto.Organization; p.EmailAddress = dto.EmailAddress; p.Phone = dto.Phone; p.CountryCode = dto.CountryCode;
         await db.SaveChangesAsync();
         await audit.LogAsync("UPDATE", "Personnel", id, "system", $"Updated {p.Name}");
         return p;
