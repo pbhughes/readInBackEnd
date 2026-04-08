@@ -147,6 +147,7 @@ builder.Services.AddDbContext<AppDbContext>(opt =>
     opt.UseSqlServer(builder.Configuration.GetConnectionString("Default")
         ?? "Server=localhost,1433;Database=ReadInTracker;User=sa;Password=Dagger26@;Encrypt=false;TrustServerCertificate=true;"));
 
+builder.Services.AddHttpClient();
 builder.Services.AddSingleton(
     new BlobServiceClient(builder.Configuration.GetConnectionString("AzureStorage")));
 
@@ -156,6 +157,7 @@ builder.Services.AddScoped<IPersonnelService, PersonnelService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<IReadInService, ReadInService>();
 builder.Services.AddScoped<IAuditService, AuditService>();
+builder.Services.AddScoped<IInvitationService, InvitationService>();
 
 builder.Services.AddCors(opt =>
     opt.AddPolicy("FrontendPolicy", policy =>
@@ -190,7 +192,12 @@ using (var scope = app.Services.CreateScope())
         
         IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'Personnel' AND COLUMN_NAME = 'user_id')
         BEGIN
-            ALTER TABLE Personnel ADD user_id NVARCHAR(MAX);
+            ALTER TABLE Personnel ADD user_id NVARCHAR(450);
+        END;
+        
+        IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_Personnel_Email_UserId' AND object_id = OBJECT_ID('Personnel'))
+        BEGIN
+            CREATE UNIQUE INDEX IX_Personnel_Email_UserId ON Personnel(EmailAddress, user_id);
         END
     ");
 }

@@ -17,17 +17,20 @@ BEGIN
     CREATE TABLE dbo.Personnel
     (
         Id INT PRIMARY KEY IDENTITY(1,1),
-        user_id NVARCHAR(MAX),
+        user_id NVARCHAR(450),
         Name NVARCHAR(MAX) NOT NULL,
         Rank NVARCHAR(MAX),
         ClearanceLevel NVARCHAR(MAX) NOT NULL,
         Organization NVARCHAR(MAX) NOT NULL,
-        EmailAddress NVARCHAR(MAX),
+        EmailAddress NVARCHAR(450),
         Phone NVARCHAR(MAX),
         CountryCode NVARCHAR(MAX),
         CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
         IsActive BIT NOT NULL DEFAULT 1
     );
+
+    -- Create unique index on EmailAddress and user_id combination
+    CREATE UNIQUE INDEX IX_Personnel_Email_UserId ON dbo.Personnel(EmailAddress, user_id);
 END
 GO
 

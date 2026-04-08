@@ -19,11 +19,11 @@ public class SignupController(IPersonnelService svc) : ControllerBase
     /// Requires X-API-Key header for authentication
     /// </summary>
     /// <param name="dto">Personnel data from signup</param>
-    /// <returns>Created Personnel object</returns>
+    /// <returns>201 Created status</returns>
     [HttpPost]
     [Authorize(Policy = "ApiKey")]
     [RequireApiKey]
-    [ProducesResponseType(typeof(Personnel), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Signup([FromBody] PersonnelDto dto)
@@ -33,8 +33,8 @@ public class SignupController(IPersonnelService svc) : ControllerBase
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            var personnel = await svc.CreateAsync(dto);
-            return CreatedAtAction(nameof(Signup), personnel);
+            await svc.CreateAsync(dto);
+            return StatusCode(StatusCodes.Status201Created);
         }
         catch (Exception ex)
         {

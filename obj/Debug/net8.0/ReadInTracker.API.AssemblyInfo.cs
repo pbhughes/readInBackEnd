@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ReadInTracker.API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ac88fd1988a4ce44116e52b2fdddaf068ed6c5aa")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5dd2ec3c5d518b8eecfa68cc6b5974330f305bce")]
 [assembly: System.Reflection.AssemblyProductAttribute("ReadInTracker.API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ReadInTracker.API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

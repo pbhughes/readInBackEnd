@@ -27,6 +27,12 @@ public class PersonnelService(AppDbContext db, IAuditService audit) : IPersonnel
     public async Task<Personnel> CreateAsync(PersonnelDto dto)
     {
         var userId = dto.user_id?.StartsWith("auth0|") == true ? dto.user_id.Substring(6) : dto.user_id;
+
+        // Check if user already exists (same email and user_id)
+        var existing = await db.Personnel.FirstOrDefaultAsync(p => p.EmailAddress == dto.EmailAddress && p.user_id == userId);
+        if (existing != null)
+            return existing;
+
         var p = new Personnel { user_id = userId, Name = dto.Name, Rank = dto.Rank, ClearanceLevel = dto.ClearanceLevel, Organization = dto.Organization, EmailAddress = dto.EmailAddress, Phone = dto.Phone, CountryCode = dto.CountryCode };
         db.Personnel.Add(p);
         await db.SaveChangesAsync();
