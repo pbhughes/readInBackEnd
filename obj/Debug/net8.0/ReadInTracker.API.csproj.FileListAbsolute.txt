@@ -292,3 +292,16 @@ C:\Users\barkl\source\repos\readin\readInBackEnd\obj\Debug\net8.0\refint\ReadInT
 C:\Users\barkl\source\repos\readin\readInBackEnd\obj\Debug\net8.0\ReadInTracker.API.pdb
 C:\Users\barkl\source\repos\readin\readInBackEnd\obj\Debug\net8.0\ReadInTracker.API.genruntimeconfig.cache
 C:\Users\barkl\source\repos\readin\readInBackEnd\obj\Debug\net8.0\ref\ReadInTracker.API.dll
+C:\Users\barkl\source\repos\readin\readInBackEnd\bin\Debug\net8.0\Google.Protobuf.dll
+C:\Users\barkl\source\repos\readin\readInBackEnd\bin\Debug\net8.0\Grpc.Core.Api.dll
+C:\Users\barkl\source\repos\readin\readInBackEnd\bin\Debug\net8.0\Grpc.Net.Client.dll
+C:\Users\barkl\source\repos\readin\readInBackEnd\bin\Debug\net8.0\Grpc.Net.Common.dll
+C:\Users\barkl\source\repos\readin\readInBackEnd\bin\Debug\net8.0\Microsoft.Extensions.Configuration.Binder.dll
+C:\Users\barkl\source\repos\readin\readInBackEnd\bin\Debug\net8.0\OpenTelemetry.dll
+C:\Users\barkl\source\repos\readin\readInBackEnd\bin\Debug\net8.0\OpenTelemetry.Api.dll
+C:\Users\barkl\source\repos\readin\readInBackEnd\bin\Debug\net8.0\OpenTelemetry.Api.ProviderBuilderExtensions.dll
+C:\Users\barkl\source\repos\readin\readInBackEnd\bin\Debug\net8.0\OpenTelemetry.Exporter.OpenTelemetryProtocol.dll
+C:\Users\barkl\source\repos\readin\readInBackEnd\bin\Debug\net8.0\OpenTelemetry.Instrumentation.AspNetCore.dll
+C:\Users\barkl\source\repos\readin\readInBackEnd\bin\Debug\net8.0\OpenTelemetry.Instrumentation.Http.dll
+C:\Users\barkl\source\repos\readin\readInBackEnd\bin\Debug\net8.0\OpenTelemetry.Instrumentation.Runtime.dll
+C:\Users\barkl\source\repos\readin\readInBackEnd\bin\Debug\net8.0\OpenTelemetry.Instrumentation.SqlClient.dll

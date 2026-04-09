@@ -7,6 +7,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using OpenTelemetry;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 using ReadInTracker.API.Auth;
 using ReadInTracker.API.Data;
 using ReadInTracker.API.Services;
@@ -166,6 +170,15 @@ builder.Services.AddCors(opt =>
                 ?? ["http://localhost:5500"])
               .AllowAnyHeader()
               .AllowAnyMethod()));
+
+// Configure OpenTelemetry logging for Aspire Dashboard
+builder.Logging.AddOpenTelemetry(logging =>
+{
+    var resourceBuilder = ResourceBuilder.CreateDefault()
+        .AddService("ReadInTracker.API", serviceVersion: "1.0.0");
+
+    logging.SetResourceBuilder(resourceBuilder);
+});
 
 var app = builder.Build();
 
